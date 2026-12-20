@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
-  # Rebuild daily so the FAQ and Supported Mods pages pick up wiki edits.
+  # Check daily for wiki edits; only rebuilds when the FAQ or Supported Mods page changed.
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
@@ -18,7 +18,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Scheduled runs only: compare the wiki with the version the live site was built from.
+  check-wiki:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw=https://raw.githubusercontent.com/wiki/CitiesSkylinesMultiplayer/CSM
+          # Same pages, same order as WIKI_PAGES in src/lib/wiki.ts.
+          current=$( { curl -fsS "$raw/Frequently-Asked-Questions.md"; curl -fsS "$raw/Supported-Mods.md"; } | sha256sum | cut -d' ' -f1)
+          live=$(curl -fsS https://citiesskylinesmultiplayer.com/wiki-version.txt || echo none)
+          echo "Wiki: $current"
+          echo "Live: $live"
+          if [ "$current" = "$live" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Wiki pages unchanged, skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Wiki pages changed, redeploying." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
+    needs: check-wiki
+    # Pushes and manual runs always build; scheduled runs only when the wiki changed.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.check-wiki.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

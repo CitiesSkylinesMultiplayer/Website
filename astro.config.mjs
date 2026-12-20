@@ -11,5 +11,8 @@ export default defineConfig({
   // Compression drops the whitespace between inline links and text at line
   // breaks ("this linkto"), so keep the markup as written.
   compressHTML: false,
-  integrations: [sitemap()],
+  integrations: [
+    // Keep non-page files such as /wiki-version.txt out of the sitemap.
+    sitemap({ filter: (page) => !page.endsWith('.txt') }),
+  ],
 });

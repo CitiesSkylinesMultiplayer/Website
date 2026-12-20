@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -32,16 +33,44 @@ export interface WikiPage {
 }
 
 /**
+ * The wiki pages the site is built from, in the order they're hashed. The
+ * scheduled deploy check in .github/workflows/pages.yml hashes the same pages
+ * in the same order, so keep the two lists in step.
+ */
+export const WIKI_PAGES = ['Frequently-Asked-Questions', 'Supported-Mods'] as const;
+
+// One fetch per page per build, so the pages and the version hash use the same bytes.
+const sources = new Map<string, Promise<Uint8Array>>();
+
+function fetchWikiSource(page: string): Promise<Uint8Array> {
+  let source = sources.get(page);
+  if (!source) {
+    source = (async () => {
+      const res = await fetch(`${WIKI_RAW}/${page}.md`);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch wiki page "${page}": ${res.status} ${res.statusText}`);
+      }
+      return new Uint8Array(await res.arrayBuffer());
+    })();
+    sources.set(page, source);
+  }
+  return source;
+}
+
+/**
  * Fetches a page from the CSM GitHub wiki at build time and renders it to HTML.
  * Throws on failure so a broken fetch fails the build instead of publishing an
  * empty page (the previously deployed version stays live).
  */
 export async function loadWikiPage(page: string): Promise<WikiPage> {
-  const res = await fetch(`${WIKI_RAW}/${page}.md`);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch wiki page "${page}": ${res.status} ${res.statusText}`);
-  }
-  return renderMarkdown(await res.text());
+  return renderMarkdown(new TextDecoder().decode(await fetchWikiSource(page)));
+}
+
+/** SHA-256 (hex) of the raw Markdown of every page in WIKI_PAGES, concatenated. */
+export async function wikiVersion(): Promise<string> {
+  const hash = createHash('sha256');
+  for (const page of WIKI_PAGES) hash.update(await fetchWikiSource(page));
+  return hash.digest('hex');
 }
 
 export async function renderMarkdown(source: string): Promise<WikiPage> {
