@@ -1,0 +1,48 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import Icon from '../components/Icon.astro';
+import { wikiEditUrl, type WikiPage } from '../lib/wiki';
+
+interface Props {
+  title: string;
+  description: string;
+  wikiPage: string;
+  page: WikiPage;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, wikiPage, page, jsonLd } = Astro.props;
+
+// Format the calendar date the editor saw, rather than converting it to UTC.
+const updated = page.updated && new Date(`${page.updated.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="with-toc">
+    <article class="panel prose">
+      <header class="page-intro">
+        <h1>{title}</h1>
+        <p class="actions">
+          <a class="button button--small" href={wikiEditUrl(wikiPage)}>
+            <Icon name="pencil-square" />Edit on the GitHub wiki
+          </a>
+          {
+            updated && (
+              <span class="updated">
+                Last updated <time datetime={page.updated}>{updated}</time>
+              </span>
+            )
+          }
+        </p>
+      </header>
+      <Fragment set:html={page.html} />
+    </article>
+    <Toc entries={page.toc} />
+  </div>
+</BaseLayout>

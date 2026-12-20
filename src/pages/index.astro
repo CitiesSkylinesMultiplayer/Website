@@ -1,0 +1,342 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import Icon from '../components/Icon.astro';
+import { getImage } from 'astro:assets';
+import logo from '../assets/logo.png';
+
+const description =
+  'CSM is a free multiplayer mod for Cities: Skylines. Build a city together with your friends, with guides to installing, hosting and port forwarding.';
+
+const toc = [
+  { depth: 2, id: 'getting-started', text: 'Getting Started' },
+  { depth: 2, id: 'usage', text: 'Usage' },
+  { depth: 3, id: 'usage-general', text: 'General' },
+  { depth: 3, id: 'usage-host', text: 'Host' },
+  { depth: 4, id: 'port-forwarding', text: 'Port Forwarding Strategies' },
+  { depth: 4, id: 'which-ip', text: 'Which IP address do players use?' },
+  { depth: 3, id: 'usage-players', text: 'Players' },
+];
+
+const site = 'https://citiesskylinesmultiplayer.com/';
+const logoUrl = new URL((await getImage({ src: logo, width: 512, height: 512, format: 'png' })).src, site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${site}#organization`,
+    name: 'Cities: Skylines Multiplayer',
+    alternateName: 'CSM',
+    url: site,
+    logo: logoUrl,
+    // The project's official profiles elsewhere, so search engines can link them up.
+    sameAs: [
+      'https://github.com/CitiesSkylinesMultiplayer',
+      'https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291',
+      'https://discord.gg/RjACPhd',
+      'https://www.patreon.com/CSM_MultiplayerMod',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Cities: Skylines Multiplayer',
+    alternateName: 'CSM',
+    url: site,
+    publisher: { '@id': `${site}#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Cities: Skylines Multiplayer (CSM)',
+    description,
+    applicationCategory: 'GameApplication',
+    applicationSubCategory: 'Game mod',
+    operatingSystem: 'Windows, macOS, Linux',
+    url: 'https://citiesskylinesmultiplayer.com/',
+    downloadUrl: 'https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291',
+    codeRepository: 'https://github.com/CitiesSkylinesMultiplayer/CSM',
+    isAccessibleForFree: true,
+    author: { '@id': `${site}#organization` },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout description={description} jsonLd={jsonLd}>
+  <div class="with-toc">
+    <article class="panel prose">
+      <header class="page-intro">
+        <h1>Cities: Skylines Multiplayer</h1>
+        <p class="lead">
+          Cities: Skylines Multiplayer (CSM) is a multiplayer mod for Cities: Skylines.
+          It provides a simple client-server experience where users can play and build together in a
+          single game.
+        </p>
+        <p class="actions">
+          <a class="button button--primary" target="_blank" rel="noopener" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291">
+            <Icon name="steam" />Steam Workshop
+          </a>
+          <a class="button" target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/releases">
+            <Icon name="download" />Direct download
+          </a>
+        </p>
+      </header>
+
+      <h2 id="getting-started">Getting Started</h2>
+      <ol>
+        <li>
+          Depending on where you purchased Cities: Skylines, there are a few different ways of
+          acquiring the multiplayer mod:
+          <ul>
+            <li>
+              <strong>Steam Workshop:</strong> Visit the
+              <a target="_blank" rel="noopener" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291">CSM Steam Workshop page</a>,
+              then click 'Subscribe' to install the mod.
+            </li>
+            <li>
+              <strong>Manual Download:</strong> You can also manually download releases from
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/releases">GitHub Releases</a>.
+              Find the version that you want (both the client and host must use the same version), and
+              then download the .zip file under 'assets'.
+            </li>
+            <li>
+              <strong>Custom Download:</strong> You can also download unreleased versions of the mod as
+              soon as any code changes are made. Navigate to the
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/actions?query=workflow%3ACI+is%3Asuccess+branch%3Amaster">list of CI builds</a>
+              and click on the latest build (remember, both the client and host must use the same
+              version). Under the artifacts heading, click on the 'CSM [Version]' link to download.
+            </li>
+            <li>
+              <strong>From Source:</strong> You can also build the mod from source. See the
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/wiki/Developer-Resources">developer resources</a>
+              for more information.
+            </li>
+          </ul>
+        </li>
+
+        <li>
+          <strong>If you downloaded the mod,</strong> you will need to install it (not needed when
+          installing through the Steam Workshop). First extract the downloaded .zip archive. There are
+          two methods to install the mod:
+          <ul>
+            <li>
+              <strong>Installer:</strong> If you're running Windows, right-click the 'install.ps1' file and
+              click 'Run with PowerShell'. If you're running macOS or Linux, you will need
+              <a target="_blank" rel="noopener" href="https://github.com/PowerShell/PowerShell">PowerShell</a>
+              installed, then run <code>pwsh install.ps1</code>.
+            </li>
+            <li>
+              <strong>Manually:</strong> Create a new folder called 'CSM' inside the Cities: Skylines
+              <code>Mods</code> folder:
+              <ul>
+                <li>
+                  <strong>Windows:</strong>
+                  <code>%LOCALAPPDATA%\Colossal Order\Cities_Skylines\Addons\Mods\</code>
+                </li>
+                <li>
+                  <strong>macOS:</strong>
+                  <code>~/Library/Application Support/Colossal Order/Cities_Skylines/Addons/Mods</code>
+                </li>
+                <li>
+                  <strong>Linux:</strong>
+                  <code>~/.local/share/Colossal Order/Cities_Skylines/Addons/Mods</code>
+                </li>
+              </ul>
+              Copy all of the .dll files from the downloaded archive to the new folder you just created
+              (everything apart from <code>install.ps1</code>).
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>If you downloaded the mod,</strong> you also need to install CitiesHarmony (not needed
+          when installing through the Steam Workshop). Go to the
+          <a target="_blank" rel="noopener" href="https://github.com/boformer/CitiesHarmony/releases">CitiesHarmony releases page</a>
+          and download the latest <code>CitiesHarmony.zip</code>. Unzip the contained folder into the
+          <code>Mods</code> folder mentioned above so that it now contains a
+          <code>CitiesHarmony</code> folder in addition to the <code>CSM</code> folder.
+        </li>
+        <li>
+          <strong>IMPORTANT:</strong> After launching Cities: Skylines, you must first enable the mod
+          in the Content Manager or it will not appear!
+        </li>
+        <li>The mod is now installed and enabled. Have fun!</li>
+      </ol>
+      <p>
+        Using other mods too? Check the <a href="/supported-mods">list of supported mods</a> to see
+        which ones work in multiplayer.
+      </p>
+
+      <h2 id="usage">Usage</h2>
+      <h3 id="usage-general">General</h3>
+      <p>
+        The Cities: Skylines Multiplayer mod enables multiplayer via a client-server approach. This
+        means one player will act as the host (or server), and other players will connect to them.
+        Decide which player will be the host (the host will have some more work to do in order to
+        play).
+      </p>
+
+      <h3 id="usage-host">Host</h3>
+      <p class="callout">
+        <strong>Please note:</strong> The mod will try to open the required port for you, but depending
+        on your network you may need to port forward your router. More information about this is
+        below.
+      </p>
+      <ol>
+        <li>Ensure that the mod is installed and enabled.</li>
+        <li>
+          Either create a new map, or open an existing save. It's highly recommended that you
+          <strong>back up any saves before you play on multiplayer!</strong>
+          Saves are located in the following locations:
+          <ul>
+            <li>
+              <strong>Windows:</strong>
+              <code>%LOCALAPPDATA%\Colossal Order\Cities_Skylines\Saves\</code>
+            </li>
+            <li>
+              <strong>macOS:</strong>
+              <code>~/Library/Application Support/Colossal Order/Cities_Skylines/Saves</code>
+            </li>
+            <li>
+              <strong>Linux:</strong>
+              <code>~/.local/share/Colossal Order/Cities_Skylines/Saves</code>
+            </li>
+          </ul>
+        </li>
+        <li>Open the "Pause Menu" (using the ESC key).</li>
+        <li>Click on the 'Multiplayer' button at the top of the menu to open the multiplayer menu.</li>
+        <li>
+          Update any of the fields to your liking, then click 'Create Server'. You can give the server
+          a name, set a password and a player limit (0 means no limit), and tick 'List this server
+          publicly' if you want other players to be able to find it in the public server list.
+        </li>
+        <li>You should see a message saying that the server has started.</li>
+      </ol>
+      <p>
+        If you're playing on Steam, you can invite your Steam friends with the 'Invite Friends' button
+        in the multiplayer menu.
+      </p>
+
+      <h4 id="port-forwarding">Port Forwarding Strategies</h4>
+      <p>
+        This mod requires the host (or server) to expose the port '4230' (or whatever port was entered)
+        to the internet. In most cases the mod handles this for you: 'Enable Port Forwarding (UPnP)' is
+        ticked by default and asks your router to open the port, and the mod also uses NAT hole
+        punching to get through routers and firewalls.
+      </p>
+      <p>
+        To check that it worked, open the 'Manage Server' panel from the multiplayer menu. It shows
+        whether your port is reachable from the internet. If it isn't, use one of the options below.
+      </p>
+      <p class="callout">
+        <strong>Note: Only the host needs to port forward! If you are only playing locally (see below),
+        you do not need to port forward!</strong>
+      </p>
+
+      <h5 id="port-forwarding-router">Port forwarding your router</h5>
+      <p>
+        You will need to forward UDP port '4230', or whatever port you set when hosting the game. There
+        are many tutorials online that explain this, such as
+        <a target="_blank" rel="noopener" href="https://www.noip.com/support/knowledgebase/general-port-forwarding-guide/">No-IP's port forwarding guide</a>.
+        If you'd rather your router didn't open ports automatically, untick 'Enable Port Forwarding
+        (UPnP)' when creating the server.
+      </p>
+
+      <h5 id="port-forwarding-tunneling">Using a tunneling service</h5>
+      <p>
+        If you can't port forward your router (no access to the router, Internet Service Provider (ISP)
+        restrictions etc.), you can use a tunneling service such as
+        <a target="_blank" rel="noopener" href="https://www.vpn.net/">Hamachi</a>.
+      </p>
+      <p>
+        An amazing tutorial on how to use Hamachi with Cities: Skylines Multiplayer by Selim Hjorthall:
+      </p>
+      <div class="video">
+        <iframe
+          title="Hamachi tutorial by Selim Hjorthall on YouTube"
+          src="https://www.youtube-nocookie.com/embed/aYFzwULLrb0"
+          loading="lazy"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen></iframe>
+      </div>
+
+      <h4 id="which-ip">Which IP address do players use?</h4>
+      <p>
+        The IP address used for connecting will depend on which port forwarding strategy you used above
+        and how/where you're planning on playing the game. Players joining through the public server
+        list or through Steam don't need an IP address.
+      </p>
+      <p class="callout">
+        <strong>Note:</strong> For your convenience, the mod will display both your local network IP
+        address and external network IP address within the server hosting menu, along with your Hamachi
+        IP address if you're using Hamachi.
+      </p>
+      <p>
+        If you and your friends are on the same network (think LAN party, or same household), players
+        should use your local network IP address. To look it up yourself on Windows:
+      </p>
+      <ol>
+        <li>
+          Open the command prompt (click the Start button, type in 'cmd' and hit enter).
+        </li>
+        <li>Type in <code>ipconfig</code>.</li>
+        <li>
+          You should see something similar to the image below. You may see multiple adapters; usually
+          the adapter with a valid 'Default Gateway' is the one you want to look at. The highlighted
+          IPv4 address is the address that players on your local network should use to connect to the
+          server.
+          <img
+            class="figure"
+            src="/assets/ipconfig.png"
+            alt="Output of the ipconfig command with the IPv4 Address highlighted"
+            width="627"
+            height="171"
+            loading="lazy"
+            decoding="async"
+          />
+        </li>
+      </ol>
+      <p>
+        If you and your friends are playing over the internet, you have two choices: if your port is
+        reachable (through UPnP or by port forwarding your router), send players the external IP
+        address shown in the server hosting menu. If you used a tunneling service like
+        <a target="_blank" rel="noopener" href="https://www.vpn.net/">Hamachi</a>, you will need to use
+        the IP address that is provided there.
+      </p>
+
+      <h3 id="usage-players">Players</h3>
+      <ol>
+        <li>Ensure that the mod is installed and enabled.</li>
+        <li>Click the 'Join Game' button on the main menu.</li>
+        <li>
+          Enter the host (server) information, alongside your name, and the password if the server has
+          one.
+        </li>
+        <li>
+          Click 'Connect to Server' and wait up to 60 seconds (it should usually take less than 5
+          seconds to connect).
+        </li>
+      </ol>
+      <p>You can also join without entering the host's IP address:</p>
+      <ul>
+        <li>
+          <strong>Public servers:</strong> Click 'Browse Public Servers' in the join menu to see the list
+          of public servers.
+        </li>
+        <li>
+          <strong>Steam:</strong> If the host is on your Steam friends list, accept their invite, or
+          right-click their name in the friends list and choose 'Join Game'.
+        </li>
+      </ul>
+      <p>
+        Can't connect? Work through the
+        <a href="/faq#it-doesnt-workfailed-to-connect">connection troubleshooting checklist</a> in the
+        FAQ.
+      </p>
+    </article>
+
+    <Toc entries={toc} />
+  </div>
+</BaseLayout>

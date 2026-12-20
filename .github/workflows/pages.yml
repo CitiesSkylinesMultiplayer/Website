@@ -1,52 +1,73 @@
-# Sample workflow for building and deploying a Jekyll site to GitHub Pages
-name: Deploy To Github Pages
+name: Deploy to GitHub Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
-    branches: ["master"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [master]
+  # Check daily for wiki edits; only rebuilds when the FAQ or Supported Mods page changed.
+  schedule:
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow one concurrent deployment
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  # Build job
+  # Scheduled runs only: compare the wiki with the version the live site was built from.
+  check-wiki:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw=https://raw.githubusercontent.com/wiki/CitiesSkylinesMultiplayer/CSM
+          # Same pages, same order as WIKI_PAGES in src/lib/wiki.ts.
+          current=$( { curl -fsS "$raw/Frequently-Asked-Questions.md"; curl -fsS "$raw/Supported-Mods.md"; } | sha256sum | cut -d' ' -f1)
+          live=$(curl -fsS https://citiesskylinesmultiplayer.com/wiki-version.txt || echo none)
+          echo "Wiki: $current"
+          echo "Live: $live"
+          if [ "$current" = "$live" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Wiki pages unchanged, skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Wiki pages changed, redeploying." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
+    needs: check-wiki
+    # Pushes and manual runs always build; scheduled runs only when the wiki changed.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.check-wiki.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup Pages
-        uses: actions/configure-pages@v1
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 18
+          node-version: 24
+          cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm run build
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v1
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: build/
+          path: dist/
 
-  # Deployment job
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v1
+      - id: deployment
+        uses: actions/deploy-pages@v5

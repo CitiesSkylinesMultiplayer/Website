@@ -1,29 +1,26 @@
 # Cities: Skylines Multiplayer Website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Source for [citiesskylinesmultiplayer.com](https://citiesskylinesmultiplayer.com), built with [Astro](https://astro.build) as a fully static site and deployed to GitHub Pages.
 
-## Available Scripts
+## Structure
 
-In the project directory, you can run:
+- `src/pages/index.astro`: the home page (install and usage guide).
+- `src/pages/faq.astro`, `src/pages/supported-mods.astro`: rendered at build time from the [CSM GitHub wiki](https://github.com/CitiesSkylinesMultiplayer/CSM/wiki) pages `Frequently-Asked-Questions` and `Supported-Mods`. Edit the wiki, not this repo, to change them.
+- `src/layouts/BaseLayout.astro`: page shell, SEO meta tags and structured data.
+- `src/styles/global.css`: all styles.
 
-### `npm start`
+## Development
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Requires Node.js 22 or later.
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+```sh
+npm install
+npm run dev      # dev server at http://localhost:4321
+npm run build    # production build in dist/
+npm run preview  # serve dist/ locally
+npm run check    # type-check
+```
 
-### `npm run build`
+## Deployment
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.<br />
-
-### `npm run deploy`
-
-Builds and deploys a new version of the website. This currently has to be manually run, but we may switch this over to run within GitHub actions.
-
-
-
+`.github/workflows/pages.yml` builds and deploys on every push to `master`, daily (to pick up wiki edits), and on demand from the Actions tab. If the wiki can't be fetched the build fails and the previous version stays live.
