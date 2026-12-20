@@ -13,6 +13,26 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   trailingSlash: 'never',
+  // Adds a Content-Security-Policy <meta> tag to every page, with hashes for
+  // the inline scripts and styles Astro emits. Cloudflare sends a broader
+  // policy as a header (with frame-ancestors, which a <meta> tag can't set);
+  // browsers enforce both, so this one is what actually limits scripts.
+  // No Markdown pages use Astro's highlighter (the wiki is rendered in
+  // src/lib/wiki.ts), and Shiki's inline styles would conflict with the CSP.
+  markdown: { syntaxHighlight: false },
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self'",
+        "font-src 'self'",
+        'frame-src https://www.youtube-nocookie.com',
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'none'",
+      ],
+    },
+  },
   // Compression drops the whitespace between inline links and text at line
   // breaks ("this linkto"), so keep the markup as written.
   compressHTML: false,
