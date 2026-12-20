@@ -1,8 +1,5 @@
 ---
-import { getImage } from 'astro:assets';
-import '@fontsource/montserrat/600.css';
-import '@fontsource/pt-sans/400.css';
-import '@fontsource/pt-sans/700.css';
+import { Font, getImage } from 'astro:assets';
 import '../styles/global.css';
 import logo from '../assets/logo.png';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -34,6 +31,8 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-pt-sans" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-montserrat" preload />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

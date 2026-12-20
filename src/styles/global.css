@@ -1,7 +1,8 @@
 /* ---------- Tokens ---------- */
 :root {
-  --font-body: 'PT Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --font-pt-sans and --font-montserrat come from Astro's <Font> (see astro.config.mjs). */
+  --font-body: var(--font-pt-sans);
+  --font-heading: var(--font-montserrat);
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 
   --color-bg: #eef3f7;
