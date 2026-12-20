@@ -2,6 +2,7 @@
 import { Font, getImage } from 'astro:assets';
 import '../styles/global.css';
 import logo from '../assets/logo.png';
+import ogCard from '../assets/og-card.png';
 import SiteHeader from '../components/SiteHeader.astro';
 
 interface Props {
@@ -22,7 +23,10 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
 const touchIcon = await getImage({ src: logo, width: 180, height: 180, format: 'png' });
 // Google shows favicons in results and prefers a size that's a multiple of 48px.
 const pngIcon = await getImage({ src: logo, width: 96, height: 96, format: 'png' });
-const ogImage = await getImage({ src: logo, width: 512, height: 512, format: 'png' });
+// 1200x630 (1.91:1), the size Facebook, X, LinkedIn and Discord expect for a
+// large preview card.
+const ogImage = await getImage({ src: ogCard, width: 1200, height: 630, format: 'png' });
+const ogImageAlt = 'Cities: Skylines Multiplayer logo, with the text: Build a city together with your friends. Free co-op mod for Cities: Skylines.';
 const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
 
@@ -48,9 +52,12 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {
       jsonLd.map((data) => (
