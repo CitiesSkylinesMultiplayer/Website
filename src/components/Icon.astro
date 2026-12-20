@@ -1,0 +1,45 @@
+---
+// Inlines a Bootstrap Icon as SVG at build time, so no icon font or JS ships.
+import chevronDown from 'bootstrap-icons/icons/chevron-down.svg?raw';
+import codeSlash from 'bootstrap-icons/icons/code-slash.svg?raw';
+import discord from 'bootstrap-icons/icons/discord.svg?raw';
+import download from 'bootstrap-icons/icons/download.svg?raw';
+import fileCode from 'bootstrap-icons/icons/file-code.svg?raw';
+import github from 'bootstrap-icons/icons/github.svg?raw';
+import heartFill from 'bootstrap-icons/icons/heart-fill.svg?raw';
+import list from 'bootstrap-icons/icons/list.svg?raw';
+import pencilSquare from 'bootstrap-icons/icons/pencil-square.svg?raw';
+import puzzleFill from 'bootstrap-icons/icons/puzzle-fill.svg?raw';
+import questionCircle from 'bootstrap-icons/icons/question-circle.svg?raw';
+import steam from 'bootstrap-icons/icons/steam.svg?raw';
+import xLg from 'bootstrap-icons/icons/x-lg.svg?raw';
+
+const icons = {
+  'chevron-down': chevronDown,
+  'code-slash': codeSlash,
+  discord,
+  download,
+  'file-code': fileCode,
+  github,
+  'heart-fill': heartFill,
+  list,
+  'pencil-square': pencilSquare,
+  'puzzle-fill': puzzleFill,
+  'question-circle': questionCircle,
+  steam,
+  'x-lg': xLg,
+};
+
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className } = Astro.props;
+const svg = icons[name]
+  .replace(/ class="[^"]*"/, ` class="icon${className ? ` ${className}` : ''}"`)
+  .replace(/ width="16" height="16"/, ` width="${size}" height="${size}" aria-hidden="true" focusable="false"`);
+---
+
+<Fragment set:html={svg} />

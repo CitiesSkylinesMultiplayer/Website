@@ -1,0 +1,22 @@
+---
+interface Props {
+  entries: { depth: number; id: string; text: string }[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <nav class="toc" aria-labelledby="toc-heading">
+      <p id="toc-heading" class="toc__heading">On this page</p>
+      <ul>
+        {entries.map((e) => (
+          <li class={`toc__item toc__item--${e.depth}`}>
+            <a href={`#${e.id}`}>{e.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

@@ -1,0 +1,13 @@
+---
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { loadWikiPage } from '../lib/wiki';
+
+const page = await loadWikiPage('Supported-Mods');
+---
+
+<WikiLayout
+  title="Supported Mods"
+  description="Cities: Skylines mods tested with the CSM multiplayer mod, grouped by whether they are officially supported, confirmed working, partially working or not working."
+  wikiPage="Supported-Mods"
+  page={page}
+/>

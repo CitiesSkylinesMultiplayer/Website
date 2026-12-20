@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      <Image src={logo} alt="" width={32} height={32} densities={[1, 2]} loading="eager" />
+      <span>Cities: Skylines Multiplayer</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <Icon name="list" size={24} class="nav-toggle__open" />
+      <Icon name="x-lg" size={20} class="nav-toggle__close" />
+      <span class="visually-hidden">Menu</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <li>
+          <a href="/faq" aria-current={current('/faq')}><Icon name="question-circle" />FAQ</a>
+        </li>
+        <li>
+          <a href="/supported-mods" aria-current={current('/supported-mods')}>
+            <Icon name="puzzle-fill" />Supported Mods
+          </a>
+        </li>
+        <li>
+          <details class="dropdown">
+            <summary><Icon name="download" />Downloads<Icon name="chevron-down" size={12} class="caret" /></summary>
+            <ul>
+              <li>
+                <a target="_blank" rel="noopener" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291">
+                  <Icon name="steam" />Steam Workshop
+                </a>
+              </li>
+              <li>
+                <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/releases">
+                  <Icon name="download" />Direct
+                </a>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details class="dropdown">
+            <summary><Icon name="code-slash" />Development<Icon name="chevron-down" size={12} class="caret" /></summary>
+            <ul>
+              <li>
+                <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/">
+                  <Icon name="github" />GitHub Repository
+                </a>
+              </li>
+              <li>
+                <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/wiki/Developer-Resources">
+                  <Icon name="file-code" />Developer Resources
+                </a>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://www.patreon.com/CSM_MultiplayerMod"><Icon name="heart-fill" />Patreon</a>
+        </li>
+        <li>
+          <a target="_blank" rel="noopener" href="https://discord.gg/RjACPhd"><Icon name="discord" />Discord</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Mobile menu toggle, and closing dropdowns on outside click / Escape.
+  // Without JS the nav stays expanded, so everything still works.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const dropdowns = [...document.querySelectorAll<HTMLDetailsElement>('.dropdown')];
+
+  const setMenuOpen = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open));
+    header?.toggleAttribute('data-open', open);
+  };
+  const menuOpen = () => header?.hasAttribute('data-open') ?? false;
+
+  toggle?.addEventListener('click', () => setMenuOpen(!menuOpen()));
+
+  // The mobile menu only exists below the desktop breakpoint.
+  matchMedia('(min-width: 1200px)').addEventListener('change', (e) => {
+    if (e.matches) setMenuOpen(false);
+  });
+
+  for (const d of dropdowns) {
+    d.addEventListener('toggle', () => {
+      if (d.open) dropdowns.forEach((other) => other !== d && (other.open = false));
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node;
+    for (const d of dropdowns) if (!d.contains(target)) d.open = false;
+    if (menuOpen() && !header?.contains(target)) setMenuOpen(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (menuOpen()) {
+      setMenuOpen(false);
+      toggle?.focus();
+      return;
+    }
+    for (const d of dropdowns) {
+      if (d.open) {
+        d.open = false;
+        d.querySelector('summary')?.focus();
+      }
+    }
+  });
+</script>

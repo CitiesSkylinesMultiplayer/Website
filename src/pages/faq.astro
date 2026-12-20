@@ -1,0 +1,26 @@
+---
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { loadWikiPage } from '../lib/wiki';
+
+const page = await loadWikiPage('Frequently-Asked-Questions');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: page.faq.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  },
+];
+---
+
+<WikiLayout
+  title="Frequently Asked Questions"
+  description="Answers to common questions about the Cities: Skylines Multiplayer (CSM) mod: installing, hosting, port forwarding, connecting, chat commands and which game features are synced."
+  wikiPage="Frequently-Asked-Questions"
+  page={page}
+  jsonLd={jsonLd}
+/>
