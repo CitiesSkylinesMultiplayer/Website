@@ -26,11 +26,17 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self'",
         "font-src 'self'",
+        // Cloudflare Web Analytics: Cloudflare injects the beacon script, and
+        // it reports to cloudflareinsights.com.
+        "connect-src 'self' https://cloudflareinsights.com",
         'frame-src https://www.youtube-nocookie.com',
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'none'",
       ],
+      scriptDirective: {
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
+      },
     },
   },
   // Compression drops the whitespace between inline links and text at line
