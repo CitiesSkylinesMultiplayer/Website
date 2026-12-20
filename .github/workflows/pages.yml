@@ -64,6 +64,8 @@ jobs:
 
   deploy:
     needs: build
+    # Without this, deploy inherits the skip from check-wiki (which pushes skip on purpose).
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
