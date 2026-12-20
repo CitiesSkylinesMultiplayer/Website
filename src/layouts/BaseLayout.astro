@@ -23,6 +23,8 @@ const fullTitle = title ? `${title} | ${siteName}` : `${siteName} (CSM) – Co-o
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site);
 
 const touchIcon = await getImage({ src: logo, width: 180, height: 180, format: 'png' });
+// Google shows favicons in results and prefers a size that's a multiple of 48px.
+const pngIcon = await getImage({ src: logo, width: 96, height: 96, format: 'png' });
 const ogImage = await getImage({ src: logo, width: 512, height: 512, format: 'png' });
 const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
@@ -37,6 +39,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#1b2329" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href={pngIcon.src} type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href={touchIcon.src} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 

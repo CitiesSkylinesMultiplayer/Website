@@ -13,6 +13,14 @@ interface Props {
 }
 
 const { title, description, wikiPage, page, jsonLd } = Astro.props;
+
+// Format the calendar date the editor saw, rather than converting it to UTC.
+const updated = page.updated && new Date(`${page.updated.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
@@ -24,6 +32,13 @@ const { title, description, wikiPage, page, jsonLd } = Astro.props;
           <a class="button button--small" href={wikiEditUrl(wikiPage)}>
             <Icon name="pencil-square" />Edit on the GitHub wiki
           </a>
+          {
+            updated && (
+              <span class="updated">
+                Last updated <time datetime={page.updated}>{updated}</time>
+              </span>
+            )
+          }
         </p>
       </header>
       <Fragment set:html={page.html} />

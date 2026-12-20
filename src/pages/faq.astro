@@ -8,6 +8,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    ...(page.updated && { dateModified: page.updated }),
     mainEntity: page.faq.map(({ question, answer }) => ({
       '@type': 'Question',
       name: question,
@@ -19,7 +20,7 @@ const jsonLd = [
 
 <WikiLayout
   title="Frequently Asked Questions"
-  description="Answers to common questions about the Cities: Skylines Multiplayer (CSM) mod: installing, hosting, port forwarding, connecting, chat commands and which game features are synced."
+  description="Answers to common questions about the CSM multiplayer mod for Cities: Skylines: installing, hosting, port forwarding, connecting and syncing."
   wikiPage="Frequently-Asked-Questions"
   page={page}
   jsonLd={jsonLd}

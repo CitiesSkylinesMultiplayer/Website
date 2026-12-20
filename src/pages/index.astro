@@ -2,9 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Toc from '../components/Toc.astro';
 import Icon from '../components/Icon.astro';
+import { getImage } from 'astro:assets';
+import logo from '../assets/logo.png';
 
 const description =
-  'CSM is a free multiplayer mod for Cities: Skylines. Host a server and build a single city together with your friends. Learn how to install the mod, host a game and set up port forwarding.';
+  'CSM is a free multiplayer mod for Cities: Skylines. Build a city together with your friends, with guides to installing, hosting and port forwarding.';
 
 const toc = [
   { depth: 2, id: 'getting-started', text: 'Getting Started' },
@@ -16,13 +18,33 @@ const toc = [
   { depth: 3, id: 'usage-players', text: 'Players' },
 ];
 
+const site = 'https://citiesskylinesmultiplayer.com/';
+const logoUrl = new URL((await getImage({ src: logo, width: 512, height: 512, format: 'png' })).src, site).href;
+
 const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${site}#organization`,
+    name: 'Cities: Skylines Multiplayer',
+    alternateName: 'CSM',
+    url: site,
+    logo: logoUrl,
+    // The project's official profiles elsewhere, so search engines can link them up.
+    sameAs: [
+      'https://github.com/CitiesSkylinesMultiplayer',
+      'https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291',
+      'https://discord.gg/RjACPhd',
+      'https://www.patreon.com/CSM_MultiplayerMod',
+    ],
+  },
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Cities: Skylines Multiplayer',
     alternateName: 'CSM',
-    url: 'https://citiesskylinesmultiplayer.com/',
+    url: site,
+    publisher: { '@id': `${site}#organization` },
   },
   {
     '@context': 'https://schema.org',
@@ -36,6 +58,7 @@ const jsonLd = [
     downloadUrl: 'https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291',
     codeRepository: 'https://github.com/CitiesSkylinesMultiplayer/CSM',
     isAccessibleForFree: true,
+    author: { '@id': `${site}#organization` },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
 ];
@@ -68,25 +91,26 @@ const jsonLd = [
           acquiring the multiplayer mod:
           <ul>
             <li>
-              <strong>Steam Workshop:</strong> Click on <a target="_blank" rel="noopener" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291">this link</a>
-              to visit the Steam Workshop page, then click 'Subscribe' to install the mod.
+              <strong>Steam Workshop:</strong> Visit the
+              <a target="_blank" rel="noopener" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1558438291">CSM Steam Workshop page</a>,
+              then click 'Subscribe' to install the mod.
             </li>
             <li>
-              <strong>Manual Download:</strong> You can also manually download releases from GitHub
-              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/releases">here</a>.
+              <strong>Manual Download:</strong> You can also manually download releases from
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/releases">GitHub Releases</a>.
               Find the version that you want (both the client and host must use the same version), and
               then download the .zip file under 'assets'.
             </li>
             <li>
               <strong>Custom Download:</strong> You can also download unreleased versions of the mod as
-              soon as any code changes are made. Navigate to the list of CI builds
-              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/actions?query=workflow%3ACI+is%3Asuccess+branch%3Amaster">here</a>,
+              soon as any code changes are made. Navigate to the
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/actions?query=workflow%3ACI+is%3Asuccess+branch%3Amaster">list of CI builds</a>
               and click on the latest build (remember, both the client and host must use the same
               version). Under the artifacts heading, click on the 'CSM [Version]' link to download.
             </li>
             <li>
-              <strong>From Source:</strong> You can also build the mod from source. See the resources
-              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/wiki/Developer-Resources">here</a>
+              <strong>From Source:</strong> You can also build the mod from source. See the
+              <a target="_blank" rel="noopener" href="https://github.com/CitiesSkylinesMultiplayer/CSM/wiki/Developer-Resources">developer resources</a>
               for more information.
             </li>
           </ul>
@@ -127,8 +151,8 @@ const jsonLd = [
         </li>
         <li>
           <strong>If you downloaded the mod,</strong> you also need to install CitiesHarmony (not needed
-          when installing through the Steam Workshop). Go to
-          <a target="_blank" rel="noopener" href="https://github.com/boformer/CitiesHarmony/releases">https://github.com/boformer/CitiesHarmony/releases</a>
+          when installing through the Steam Workshop). Go to the
+          <a target="_blank" rel="noopener" href="https://github.com/boformer/CitiesHarmony/releases">CitiesHarmony releases page</a>
           and download the latest <code>CitiesHarmony.zip</code>. Unzip the contained folder into the
           <code>Mods</code> folder mentioned above so that it now contains a
           <code>CitiesHarmony</code> folder in addition to the <code>CSM</code> folder.
@@ -139,6 +163,10 @@ const jsonLd = [
         </li>
         <li>The mod is now installed and enabled. Have fun!</li>
       </ol>
+      <p>
+        Using other mods too? Check the <a href="/supported-mods">list of supported mods</a> to see
+        which ones work in multiplayer.
+      </p>
 
       <h2 id="usage">Usage</h2>
       <h3 id="usage-general">General</h3>
@@ -210,7 +238,7 @@ const jsonLd = [
       <p>
         You will need to forward UDP port '4230', or whatever port you set when hosting the game. There
         are many tutorials online that explain this, such as
-        <a target="_blank" rel="noopener" href="https://www.noip.com/support/knowledgebase/general-port-forwarding-guide/">this one</a>.
+        <a target="_blank" rel="noopener" href="https://www.noip.com/support/knowledgebase/general-port-forwarding-guide/">No-IP's port forwarding guide</a>.
         If you'd rather your router didn't open ports automatically, untick 'Enable Port Forwarding
         (UPnP)' when creating the server.
       </p>
@@ -302,6 +330,11 @@ const jsonLd = [
           right-click their name in the friends list and choose 'Join Game'.
         </li>
       </ul>
+      <p>
+        Can't connect? Work through the
+        <a href="/faq#it-doesnt-workfailed-to-connect">connection troubleshooting checklist</a> in the
+        FAQ.
+      </p>
     </article>
 
     <Toc entries={toc} />

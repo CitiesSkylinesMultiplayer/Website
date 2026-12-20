@@ -657,6 +657,12 @@ a:hover {
   border-color: var(--color-accent-hover);
 }
 
+.updated {
+  align-self: center;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
 .button--small {
   padding: 0.4rem 0.75rem;
   font-size: var(--text-sm);

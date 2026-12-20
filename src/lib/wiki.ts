@@ -1,4 +1,9 @@
 import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -12,6 +17,7 @@ import type { Root as HastRoot } from 'hast';
 
 const WIKI_RAW = 'https://raw.githubusercontent.com/wiki/CitiesSkylinesMultiplayer/CSM';
 const WIKI_WEB = 'https://github.com/CitiesSkylinesMultiplayer/CSM/wiki';
+const WIKI_GIT = 'https://github.com/CitiesSkylinesMultiplayer/CSM.wiki.git';
 
 export const wikiEditUrl = (page: string) => `${WIKI_WEB}/${page}`;
 
@@ -30,6 +36,11 @@ export interface WikiPage {
   html: string;
   toc: TocEntry[];
   faq: FaqEntry[];
+  /**
+   * When the page was last edited on the wiki (ISO 8601, in the editor's own
+   * timezone), if the wiki's history could be read.
+   */
+  updated?: string;
 }
 
 /**
@@ -63,7 +74,38 @@ function fetchWikiSource(page: string): Promise<Uint8Array> {
  * empty page (the previously deployed version stays live).
  */
 export async function loadWikiPage(page: string): Promise<WikiPage> {
-  return renderMarkdown(new TextDecoder().decode(await fetchWikiSource(page)));
+  const [source, updated] = await Promise.all([fetchWikiSource(page), wikiLastEdited(page)]);
+  return { ...(await renderMarkdown(new TextDecoder().decode(source))), updated };
+}
+
+const run = promisify(execFile);
+let wikiClone: Promise<string | undefined> | undefined;
+
+/**
+ * The date of the last wiki commit that touched a page. GitHub has no API for
+ * wiki history, so this makes one history-only clone of the wiki per build
+ * (no file contents, no checkout). Returns undefined if git or the network
+ * fails, so a missing date never breaks the build.
+ */
+async function wikiLastEdited(page: string): Promise<string | undefined> {
+  wikiClone ??= (async () => {
+    try {
+      const dir = await mkdtemp(join(tmpdir(), 'csm-wiki-'));
+      await run('git', ['clone', '--quiet', '--filter=blob:none', '--no-checkout', WIKI_GIT, dir]);
+      return dir;
+    } catch (error) {
+      console.warn(`Could not read the wiki history, so pages won't show an updated date: ${error}`);
+      return undefined;
+    }
+  })();
+  const dir = await wikiClone;
+  if (!dir) return undefined;
+  try {
+    const { stdout } = await run('git', ['-C', dir, 'log', '-1', '--format=%cI', '--', `${page}.md`]);
+    return stdout.trim() || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** SHA-256 (hex) of the raw Markdown of every page in WIKI_PAGES, concatenated. */
@@ -73,7 +115,7 @@ export async function wikiVersion(): Promise<string> {
   return hash.digest('hex');
 }
 
-export async function renderMarkdown(source: string): Promise<WikiPage> {
+export async function renderMarkdown(source: string): Promise<Omit<WikiPage, 'updated'>> {
   const processor = unified().use(remarkParse).use(remarkGfm);
   const mdast = processor.runSync(processor.parse(source)) as Root;
 
